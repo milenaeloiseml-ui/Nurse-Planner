@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nurse Planner — Organize seu cuidado, cuide de você</title>
+  <meta name="description" content="App para enfermeiros: planner diário, agenda de tarefas, escala de plantão e S.O.S. de respiração guiada." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%237c3aed'%3E%3Cpath d='M12 21s-7-4.35-7-10a5 5 0 0 1 9-3 5 5 0 0 1 9 3c0 5.65-7 10-7 10z'/%3E%3C/svg%3E" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      --primary: #7c3aed;
+      --primary-foreground: #ffffff;
+      --background: #f8fafc;
+      --foreground: #0f172a;
+      --muted: #64748b;
+      --accent: #ede9fe;
+      --accent-foreground: #5b21b6;
+      --border: #e2e8f0;
+      --card: #ffffff;
+      --gradient-hero: linear-gradient(135deg, #7c3aed 0%, #a855f7 50%, #ec4899 100%);
+      --shadow-soft: 0 10px 30px -10px rgba(124, 58, 237, 0.35);
+    }
+    html, body { background: var(--background); color: var(--foreground); font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    .gradient-hero { background: var(--gradient-hero); }
+    .shadow-soft { box-shadow: var(--shadow-soft); }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 1rem; }
+    .btn-primary { background: var(--primary); color: var(--primary-foreground); }
+    .btn-primary:hover { opacity: 0.92; }
+    .tab.active { background: var(--primary); color: #fff; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="min-h-screen">
+  <!-- Welcome -->
+  <section id="screen-welcome" class="gradient-hero min-h-screen flex flex-col items-center justify-center px-6 text-center text-white">
+    <div class="h-20 w-20 rounded-3xl bg-white/15 backdrop-blur flex items-center justify-center">
+      <i data-lucide="heart-pulse" class="w-10 h-10"></i>
+    </div>
+    <h1 class="mt-6 text-4xl font-bold tracking-tight">Nurse Planner</h1>
+    <p class="mt-3 max-w-sm text-lg opacity-90">Organize seu cuidado, cuide de você.</p>
+    <button onclick="showApp()" class="mt-10 w-full max-w-xs rounded-xl bg-white text-purple-700 font-semibold py-3 hover:bg-white/90">INICIAR</button>
+  </section>
+
+  <!-- App shell -->
+  <main id="app" hidden class="mx-auto max-w-md px-5 py-6 pb-28">
+    <!-- Dashboard -->
+    <section data-screen="dashboard">
+      <div class="gradient-hero text-white rounded-3xl p-6 shadow-soft">
+        <p class="text-sm opacity-90">Bem-vindo de volta</p>
+        <h1 class="mt-1 text-2xl font-bold">Olá, Enfermeiro(a) 👋</h1>
+        <div class="mt-5 grid grid-cols-2 gap-3">
+          <div class="rounded-2xl bg-white/15 backdrop-blur p-3">
+            <p class="text-3xl font-bold">3</p>
+            <p class="text-xs opacity-90">Tarefas pendentes</p>
+          </div>
+          <div class="rounded-2xl bg-white/15 backdrop-blur p-3">
+            <p class="truncate text-sm font-semibold">Medicação 10h</p>
+            <p class="text-xs opacity-90">Próx: hoje</p>
+          </div>
+        </div>
+      </div>
+      <h2 class="mt-8 mb-3 text-xs font-semibold uppercase tracking-wide text-slate-500">Módulos</h2>
+      <div class="grid grid-cols-2 gap-3">
+        <button onclick="go('planner')" class="card p-4 text-left flex flex-col gap-3">
+          <div class="h-10 w-10 rounded-xl bg-violet-100 text-violet-700 flex items-center justify-center"><i data-lucide="list-checks" class="w-5 h-5"></i></div>
+          <div><p class="font-semibold">Planner Diário</p><p class="text-xs text-slate-500">Tarefas do plantão</p></div>
+        </button>
+        <button onclick="go('agenda')" class="card p-4 text-left flex flex-col gap-3">
+          <div class="h-10 w-10 rounded-xl bg-violet-100 text-violet-700 flex items-center justify-center"><i data-lucide="calendar" class="w-5 h-5"></i></div>
+          <div><p class="font-semibold">Agenda</p><p class="text-xs text-slate-500">Tarefas futuras</p></div>
+        </button>
+        <button onclick="go('escala')" class="card p-4 text-left flex flex-col gap-3">
+          <div class="h-10 w-10 rounded-xl bg-violet-100 text-violet-700 flex items-center justify-center"><i data-lucide="users" class="w-5 h-5"></i></div>
+          <div><p class="font-semibold">Escala de Plantão</p><p class="text-xs text-slate-500">Equipe e leitos</p></div>
+        </button>
+        <button onclick="go('sos')" class="card p-4 text-left flex flex-col gap-3">
+          <div class="h-10 w-10 rounded-xl bg-violet-100 text-violet-700 flex items-center justify-center"><i data-lucide="heart-pulse" class="w-5 h-5"></i></div>
+          <div><p class="font-semibold">S.O.S</p><p class="text-xs text-slate-500">Respiração guiada</p></div>
+        </button>
+      </div>
+    </section>
+
+    <!-- Planner -->
+    <section data-screen="planner" hidden>
+      <h1 class="text-2xl font-bold">Planner Diário</h1>
+      <p class="text-sm text-slate-500 mt-1">Suas tarefas do plantão de hoje</p>
+      <ul class="mt-6 space-y-3">
+        <li class="card p-4 flex items-center gap-3"><input type="checkbox" class="w-5 h-5 accent-violet-600"><span>Checagem de sinais vitais — Leito 12</span></li>
+        <li class="card p-4 flex items-center gap-3"><input type="checkbox" class="w-5 h-5 accent-violet-600" checked><span class="line-through text-slate-400">Medicação 8h</span></li>
+        <li class="card p-4 flex items-center gap-3"><input type="checkbox" class="w-5 h-5 accent-violet-600"><span>Curativo — Leito 7</span></li>
+      </ul>
+    </section>
+
+    <!-- Agenda -->
+    <section data-screen="agenda" hidden>
+      <h1 class="text-2xl font-bold">Agenda</h1>
+      <p class="text-sm text-slate-500 mt-1">Adicione, edite e marque tarefas</p>
+      <button class="mt-4 btn-primary rounded-xl px-4 py-2 text-sm font-semibold">+ Adicionar tarefa</button>
+      <ul class="mt-6 space-y-3">
+        <li class="card p-4">
+          <div class="flex items-center justify-between"><p class="font-semibold">Reunião de equipe</p><span class="text-xs px-2 py-1 rounded-full bg-amber-100 text-amber-700">pendente</span></div>
+          <p class="text-xs text-slate-500 mt-1">12/06/2026 · 14:00</p>
+        </li>
+        <li class="card p-4">
+          <div class="flex items-center justify-between"><p class="font-semibold">Treinamento RCP</p><span class="text-xs px-2 py-1 rounded-full bg-emerald-100 text-emerald-700">concluída</span></div>
+          <p class="text-xs text-slate-500 mt-1">08/06/2026 · 09:00</p>
+        </li>
+      </ul>
+    </section>
+
+    <!-- Escala -->
+    <section data-screen="escala" hidden>
+      <h1 class="text-2xl font-bold">Escala de Plantão</h1>
+      <p class="text-sm text-slate-500 mt-1">Equipe e leitos do dia</p>
+      <div class="mt-6 card p-4">
+        <p class="font-semibold">Equipe</p>
+        <ul class="mt-3 text-sm space-y-2 text-slate-600">
+          <li>Ana — Leitos 1–6</li>
+          <li>Bruno — Leitos 7–12</li>
+          <li>Carla — Leitos 13–18</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- SOS -->
+    <section data-screen="sos" hidden>
+      <h1 class="text-2xl font-bold">S.O.S</h1>
+      <p class="text-sm text-slate-500 mt-1">Respiração guiada 4-7-8</p>
+      <div class="mt-8 flex flex-col items-center">
+        <div class="h-40 w-40 rounded-full gradient-hero shadow-soft animate-pulse"></div>
+        <p class="mt-6 text-lg font-semibold">Inspire… segure… expire</p>
+      </div>
+    </section>
+
+    <!-- Perfil -->
+    <section data-screen="perfil" hidden>
+      <h1 class="text-2xl font-bold">Perfil</h1>
+      <div class="mt-6 card p-5 space-y-2 text-sm">
+        <p><span class="text-slate-500">Nome:</span> Enfermeiro(a)</p>
+        <p><span class="text-slate-500">Idade:</span> —</p>
+        <p><span class="text-slate-500">Carga horária:</span> 12x36</p>
+      </div>
+    </section>
+
+    <!-- Bottom nav -->
+    <nav class="fixed bottom-0 inset-x-0 mx-auto max-w-md bg-white border-t border-slate-200 px-3 py-2 flex justify-around">
+      <button class="tab active flex flex-col items-center text-xs gap-1 px-3 py-2 rounded-xl" data-go="dashboard"><i data-lucide="home" class="w-5 h-5"></i>Início</button>
+      <button class="tab flex flex-col items-center text-xs gap-1 px-3 py-2 rounded-xl" data-go="planner"><i data-lucide="list-checks" class="w-5 h-5"></i>Planner</button>
+      <button class="tab flex flex-col items-center text-xs gap-1 px-3 py-2 rounded-xl" data-go="agenda"><i data-lucide="calendar" class="w-5 h-5"></i>Agenda</button>
+      <button class="tab flex flex-col items-center text-xs gap-1 px-3 py-2 rounded-xl" data-go="sos"><i data-lucide="heart-pulse" class="w-5 h-5"></i>S.O.S</button>
+      <button class="tab flex flex-col items-center text-xs gap-1 px-3 py-2 rounded-xl" data-go="perfil"><i data-lucide="user" class="w-5 h-5"></i>Perfil</button>
+    </nav>
+  </main>
+
+  <script>
+    function showApp() {
+      document.getElementById('screen-welcome').hidden = true;
+      document.getElementById('app').hidden = false;
+      lucide.createIcons();
+    }
+    function go(name) {
+      document.querySelectorAll('[data-screen]').forEach(s => s.hidden = s.dataset.screen !== name);
+      document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.go === name));
+      window.scrollTo({ top: 0 });
+    }
+    document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => go(b.dataset.go)));
+    lucide.createIcons();
+  </script>
+</body>
+</html>
